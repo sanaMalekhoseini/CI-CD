@@ -1,0 +1,43 @@
+# Run only on the 'devops' branch
+default:
+  before_script:
+    - echo "Running CI/CD on devops branch"
+  after_script:
+    - echo "CI/CD pipeline completed"
+
+stages:
+  - install
+  - test
+  - deploy
+
+frontend_install:
+  stage: install
+  only:
+    - devops
+  script:
+    - cd frontend
+    - npm install
+  tags:
+    - frontend
+
+frontend_test:
+  stage: test
+  only:
+    - devops
+  script:
+    - cd frontend
+    - npm run lint
+  tags:
+    - frontend
+
+frontend_deploy:
+  stage: deploy
+  only:
+    - devops
+  script:
+    - echo "Deploying Frontend"
+    - cd frontend
+    - npm run build
+    - npm run start
+  tags:
+    - frontend
