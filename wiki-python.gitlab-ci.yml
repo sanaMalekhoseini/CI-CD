@@ -1,0 +1,44 @@
+# Run only on the 'devops' branch
+default:
+  before_script:
+    - echo "Running CI/CD on devops branch"
+  after_script:
+    - echo "CI/CD pipeline completed"
+
+stages:
+  - install
+  - test
+  - deploy
+
+wiki_install:
+  stage: install
+  only:
+    - devops
+  script:
+    - cd wiki
+    - source venv/bin/activate
+    - pip install -r requirements.txt
+  tags:
+    - wiki
+
+wiki_test:
+  stage: test
+  only:
+    - devops
+  script:
+    - cd wiki
+    - python -m unittest discover -s tests
+  tags:
+    - wiki
+
+wiki_deploy:
+  stage: deploy
+  only:
+    - devops
+  script:
+    - echo "Deploying Wiki"
+    - cd wiki
+    - source venv/bin/activate
+    - python app.py
+  tags:
+    - wiki
