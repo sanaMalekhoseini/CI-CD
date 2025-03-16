@@ -1,0 +1,45 @@
+# Run only on the 'devops' branch
+default:
+  before_script:
+    - echo "Running CI/CD on devops branch"
+  after_script:
+    - echo "CI/CD pipeline completed"
+
+stages:
+  - install
+  - test
+  - deploy
+
+backend_install:
+  stage: install
+  only:
+    - devops
+  script:
+    - cd rinbang-php
+    - composer install
+    - cp .env.example .env
+    - php artisan key:generate
+    - php artisan migrate
+  tags:
+    - backend
+
+backend_test:
+  stage: test
+  only:
+    - devops
+  script:
+    - cd rinbang-php
+    - php artisan test
+  tags:
+    - backend
+
+backend_deploy:
+  stage: deploy
+  only:
+    - devops
+  script:
+    - echo "Deploying Backend"
+    - cd rinbang-php
+    - php artisan config:clear
+  tags:
+    - backend
