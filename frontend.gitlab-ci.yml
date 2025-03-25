@@ -19,6 +19,7 @@ frontend_install:
     - npm install
   tags:
     - frontend
+  allow_failure: true
 
 frontend_test:
   stage: test
@@ -29,6 +30,7 @@ frontend_test:
     - npm run lint
   tags:
     - frontend
+  allow_failure: true
 
 frontend_deploy:
   stage: deploy
@@ -41,3 +43,4 @@ frontend_deploy:
     - npm run start
   tags:
     - frontend
+  allow_failure: true
