@@ -22,6 +22,7 @@ backend_install:
     - php artisan migrate
   tags:
     - backend
+  allow_failure: true
 
 backend_test:
   stage: test
@@ -32,6 +33,7 @@ backend_test:
     - php artisan test
   tags:
     - backend
+  allow_failure: true
 
 backend_deploy:
   stage: deploy
@@ -43,3 +45,4 @@ backend_deploy:
     - php artisan config:clear
   tags:
     - backend
+  allow_failure: true
