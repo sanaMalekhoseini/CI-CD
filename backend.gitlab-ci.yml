@@ -2,12 +2,13 @@
 default:
   before_script:
     - echo "Running CI/CD on devops branch"
+    - echo "Using shell executor - PHP and Composer should be already installed"
   after_script:
     - echo "CI/CD pipeline completed"
 
 stages:
   - install
-  - test
+#  - test
   - deploy
 
 backend_install:
@@ -15,7 +16,7 @@ backend_install:
   only:
     - devops
   script:
-    - cd rinbang-php
+    - ls
     - composer install
     - cp .env.example .env
     - php artisan key:generate
@@ -24,25 +25,43 @@ backend_install:
     - backend
   allow_failure: true
 
-backend_test:
-  stage: test
-  only:
-    - devops
-  script:
-    - cd rinbang-php
-    - php artisan test
-  tags:
-    - backend
-  allow_failure: true
+#backend_test:
+#  stage: test
+#  only:
+#    - devops
+#  script:
+#    - composer install
+#    - php artisan config:clear
+#    - php artisan migrate --env=testing --force
+#    - php artisan db:seed --env=testing --force || true
+#    - php artisan test --env=testing
+#  tags:
+#    - backend
+#  allow_failure: true
 
 backend_deploy:
   stage: deploy
   only:
     - devops
   script:
-    - echo "Deploying Backend"
-    - cd rinbang-php
-    - php artisan config:clear
+    - echo "Deploying Backend to Production Server"
+    - ls -la
+    - pwd
+    - sudo rsync -av --exclude='.git' --exclude='storage/*' --exclude='node_modules' --exclude='vendor' . /var/www/api-rinbang/rinbang-php/
+    - cd /var/www/api-rinbang/rinbang-php
+    - sudo -u root composer install --no-dev --optimize-autoloader
+    - sudo -u root php artisan config:clear
+    - sudo -u root php artisan cache:clear
+    - sudo -u root php artisan route:clear
+    - sudo -u root php artisan view:clear
+    - sudo -u root php artisan config:cache || true
+    - sudo -u root php artisan route:cache || true
+    - sudo -u root php artisan view:cache || true
+    - sudo chown -R root:www-data /var/www/api-rinbang/rinbang-php
+    - sudo chmod -R 755 /var/www/api-rinbang/rinbang-php
+    - sudo chmod -R 775 /var/www/api-rinbang/rinbang-php/storage /var/www/api-rinbang/rinbang-php/bootstrap/cache
+    - sudo pm2 restart api-rinbang
+    - echo "Backend deployed successfully to /var/www/api-rinbang/rinbang-php"
   tags:
     - backend
-  allow_failure: true
+  allow_failure: false

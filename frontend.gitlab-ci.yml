@@ -2,6 +2,7 @@
 default:
   before_script:
     - echo "Running CI/CD on devops branch"
+    - echo "Using shell executor - Node.js and NPM should be already installed"
   after_script:
     - echo "CI/CD pipeline completed"
 
@@ -15,7 +16,8 @@ frontend_install:
   only:
     - devops
   script:
-    - cd frontend
+    - node --version
+    - npm --version
     - npm install
   tags:
     - frontend
@@ -26,7 +28,6 @@ frontend_test:
   only:
     - devops
   script:
-    - cd frontend
     - npm run lint
   tags:
     - frontend
@@ -37,10 +38,19 @@ frontend_deploy:
   only:
     - devops
   script:
-    - echo "Deploying Frontend"
-    - cd frontend
-    - npm run build
-    - npm run start
+    - echo "Deploying Frontend to Production Server"
+    - ls -la
+    - pwd
+    - echo "Node version:" && node --version
+    - echo "NPM version:" && npm --version
+    - sudo rsync -av --exclude='.git' --exclude='node_modules' --exclude='.nuxt' --exclude='dist' . /var/www/rinbang/public/frontend/
+    - cd /var/www/rinbang/public/frontend
+    - sudo -u root npm install
+    - sudo -u root npm run build
+    - sudo chown -R root:www-data /var/www/rinbang/public/frontend
+    - sudo chmod -R 755 /var/www/rinbang/public/frontend
+    - sudo pm2 restart rinbang-frontend
+    - echo "Frontend deployed successfully to /var/www/rinbang/public/frontend"
   tags:
     - frontend
-  allow_failure: true
+  allow_failure: false
