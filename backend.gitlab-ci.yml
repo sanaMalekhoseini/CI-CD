@@ -1,4 +1,3 @@
-# Run only on the 'devops' branch
 default:
   before_script:
     - echo "Running CI/CD on devops branch"
@@ -8,7 +7,6 @@ default:
 
 stages:
   - install
-#  - test
   - deploy
 
 backend_install:
@@ -18,26 +16,9 @@ backend_install:
   script:
     - ls
     - composer install
-    - cp .env.example .env
-    - php artisan key:generate
-    - php artisan migrate
   tags:
     - backend
   allow_failure: true
-
-#backend_test:
-#  stage: test
-#  only:
-#    - devops
-#  script:
-#    - composer install
-#    - php artisan config:clear
-#    - php artisan migrate --env=testing --force
-#    - php artisan db:seed --env=testing --force || true
-#    - php artisan test --env=testing
-#  tags:
-#    - backend
-#  allow_failure: true
 
 backend_deploy:
   stage: deploy
@@ -47,9 +28,10 @@ backend_deploy:
     - echo "Deploying Backend to Production Server"
     - ls -la
     - pwd
-    - sudo rsync -av --exclude='.git' --exclude='storage/*' --exclude='node_modules' --exclude='vendor' . /var/www/api-rinbang/rinbang-php/
+    - sudo rsync -av --delete --exclude='.git' --exclude='.gitlab-ci.yml' --exclude='node_modules' --exclude='vendor' --exclude='.env' --exclude='.env.*' --exclude='storage/logs/' --exclude='storage/framework/cache/' --exclude='storage/framework/sessions/' --exclude='storage/framework/views/' --exclude='storage/debugbar/' --exclude='storage/app/public/' --exclude='bootstrap/cache/' --exclude='database/database.sqlite' --exclude='.nuxt' --exclude='dist' --exclude='yarn.lock' --exclude='package-lock.json' --exclude='composer.lock' --exclude='*.log' --exclude='.DS_Store' --exclude='Thumbs.db' . /var/www/api-rinbang/rinbang-php/
     - cd /var/www/api-rinbang/rinbang-php
     - sudo -u root composer install --no-dev --optimize-autoloader
+    - sudo -u root php artisan migrate --force
     - sudo -u root php artisan config:clear
     - sudo -u root php artisan cache:clear
     - sudo -u root php artisan route:clear
