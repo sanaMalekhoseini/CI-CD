@@ -26,8 +26,6 @@ backend_deploy:
     - devops
   script:
     - echo "Deploying Backend to Production Server"
-    - ls -la
-    - pwd
     - sudo rsync -av --delete --exclude='.git' --exclude='.gitlab-ci.yml' --exclude='node_modules' --exclude='vendor' --exclude='.env' --exclude='.env.*' --exclude='storage/logs/' --exclude='storage/framework/cache/' --exclude='storage/framework/sessions/' --exclude='storage/framework/views/' --exclude='storage/debugbar/' --exclude='storage/app/public/' --exclude='bootstrap/cache/' --exclude='database/database.sqlite' --exclude='.nuxt' --exclude='dist' --exclude='yarn.lock' --exclude='package-lock.json' --exclude='composer.lock' --exclude='*.log' --exclude='.DS_Store' --exclude='Thumbs.db' . /var/www/api-rinbang/rinbang-php/
     - cd /var/www/api-rinbang/rinbang-php
     - sudo -u root composer install --no-dev --optimize-autoloader
