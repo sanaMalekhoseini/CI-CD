@@ -28,7 +28,7 @@ backend_deploy:
     - echo "Deploying Backend to Production Server"
     - sudo rsync -av --delete --exclude='.git' --exclude='.gitlab-ci.yml' --exclude='node_modules' --exclude='vendor' --exclude='.env' --exclude='.env.*' --exclude='storage/logs/' --exclude='storage/framework/cache/' --exclude='storage/framework/sessions/' --exclude='storage/framework/views/' --exclude='storage/debugbar/' --exclude='storage/app/public/' --exclude='bootstrap/cache/' --exclude='database/database.sqlite' --exclude='.nuxt' --exclude='dist' --exclude='yarn.lock' --exclude='package-lock.json' --exclude='composer.lock' --exclude='*.log' --exclude='.DS_Store' --exclude='Thumbs.db' . /var/www/api-rinbang/rinbang-php/
     - cd /var/www/api-rinbang/rinbang-php
-    - sudo -u root composer install --no-dev --optimize-autoloader
+    - composer install --no-dev --optimize-autoloader --no-interaction
     - sudo -u root php artisan migrate --force
     - sudo -u root php artisan config:clear
     - sudo -u root php artisan cache:clear
